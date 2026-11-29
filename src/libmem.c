@@ -465,7 +465,7 @@ int __read(struct pcb_t *caller, int vmaid, int rgid, addr_t offset, BYTE *data)
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
 
   /* TODO Invalid memory identify */
-  if (currg == NULL || cur_vma == NULL)
+  if (currg == NULL || cur_vma == NULL || currg->rg_start >= currg->rg_end || currg->rg_start + offset >= currg->rg_end || currg->mode_bit == 0)
   {
       pthread_mutex_unlock(&mmvm_lock);
       return -1;
@@ -490,6 +490,10 @@ int libread(
   BYTE data;
 printf("%s:%d\n",__func__,__LINE__);
   int val = __read(proc, 0, source, offset, &data);
+  if (val == -1)
+  {
+      return -1;
+  }
 
   *destination = data;
 #ifdef IODUMP
@@ -517,7 +521,7 @@ int __write(struct pcb_t *caller, int vmaid, int rgid, addr_t offset, BYTE value
 
   struct vm_area_struct *cur_vma = get_vma_by_num(caller->mm, vmaid);
 
-  if (currg == NULL || cur_vma == NULL) /* Invalid memory identify */
+  if (currg == NULL || cur_vma == NULL || currg->rg_start >= currg->rg_end || currg->rg_start + offset >= currg->rg_end || currg->mode_bit == 0)
   {
     pthread_mutex_unlock(&mmvm_lock);
     return -1;
